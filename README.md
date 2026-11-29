@@ -22,7 +22,10 @@ SidebArc is a fork of Arcmark (MIT). It runs independently on the same Mac: sepa
 
 ## Download
 
-No release has been published yet: for now, [build it from source](#building-from-source). Releases will appear on the [Releases page](https://github.com/giannirondini/sidebarc/releases) as a DMG.
+Get the latest DMG from the [Releases page](https://github.com/giannirondini/sidebarc/releases/latest)
+(`SidebArc-<version>.dmg`, with `checksums.txt` to verify it). It's built for Apple silicon only and is
+signed but not notarized, so macOS will block the first launch: see [Installation](#installation) for
+the one-time fix. You can also [build it from source](#building-from-source).
 
 ### System Requirements
 - macOS 13.0 or later on a Mac with Apple silicon (the DMG is arm64 only; Intel Macs aren't supported)
@@ -60,9 +63,7 @@ SidebArc requests titles and favicons from bookmarked sites. When a public site'
 
 ## Installation
 
-Once a release is published:
-
-1. Download the latest `.dmg` file from the [Releases](https://github.com/giannirondini/sidebarc/releases) page
+1. Download the latest `.dmg` from the [Releases](https://github.com/giannirondini/sidebarc/releases/latest) page
 2. Open the downloaded DMG file
 3. Drag **SidebArc.app** to your **Applications** folder
 4. SidebArc is signed but not notarized by Apple (that needs a paid developer account), so macOS blocks it the first time. Clear the download's quarantine flag once per new version:
