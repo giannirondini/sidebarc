@@ -15,7 +15,7 @@ SidebArc has **no in-app updater**. "Check for Updates…" (app menu and Setting
 `VERSION` in the repo root is the source of truth ([Semantic Versioning](https://semver.org/)):
 
 ```bash
-echo "1.1.0" > VERSION
+echo "<version>" > VERSION
 ```
 
 `./scripts/build.sh <version>` writes it (`./scripts/build.sh` alone uses it as it is), syncs it into `Bundler.toml` and sets `CFBundleShortVersionString` and `CFBundleVersion` in Info.plist.
@@ -25,8 +25,8 @@ echo "1.1.0" > VERSION
 Quick start: [scripts/README.md](../scripts/README.md). Two steps you run yourself, then the publishing commands they print:
 
 ```bash
-./scripts/build.sh 1.1.0        # build and sign .build/bundler/SidebArc.app
-./scripts/create-dmg.sh 1.1.0   # .build/release/1.1.0/: DMG, notes, checksums, upload instructions
+./scripts/build.sh <version>        # build and sign .build/bundler/SidebArc.app
+./scripts/create-dmg.sh <version>   # .build/release/<version>/: DMG, notes, checksums, upload instructions
 ```
 
 `create-dmg.sh` (Homebrew's `create-dmg`, `brew install create-dmg`):

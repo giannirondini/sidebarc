@@ -158,12 +158,16 @@ cd sidebarc
 ./scripts/run.sh
 
 # Build only (creates .build/bundler/SidebArc.app)
-./scripts/build.sh
+./scripts/build.sh              # uses the version in VERSION
+./scripts/build.sh <version>    # or a specific one: writes VERSION, then builds
 
 # Create a DMG (brew install create-dmg; see scripts/README.md). Without the
 # release certificate this is a local test DMG in .build/release/<version>-adhoc/
 ./scripts/create-dmg.sh --allow-adhoc
+./scripts/create-dmg.sh <version>   # a specific version; must match the built app
 ```
+
+Both scripts take an optional version and default to the one in `VERSION`. `create-dmg.sh` refuses an app built with a different version, so build and package the same one. For the full release flow (certificate, notes, publishing) see [scripts/README.md](scripts/README.md).
 
 Builds are signed ad-hoc unless you set up a local signing certificate (`.signing-config`), which keeps privacy permissions stable across rebuilds: see [Code signing](docs/BUILD_AND_CODESIGN.md#code-signing).
 
