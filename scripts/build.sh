@@ -9,8 +9,8 @@
 #             Without it the version in VERSION is used.
 #
 # Example:
-#   ./scripts/build.sh 1.1.0
-#   ./scripts/create-dmg.sh 1.1.0      # next step for a release (scripts/README.md)
+#   ./scripts/build.sh <version>
+#   ./scripts/create-dmg.sh <version>  # next step for a release (scripts/README.md)
 #
 # Signed with the self-signed identity in .signing-config, else ad-hoc (only for
 # local use). Names and ids come from Bundler.toml (scripts/lib/app-config.sh).

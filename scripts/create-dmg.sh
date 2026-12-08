@@ -34,7 +34,7 @@
 #                   deletes that folder.
 #
 # Example:
-#   ./scripts/create-dmg.sh 1.1.0
+#   ./scripts/create-dmg.sh <version>
 ###############################################################################
 
 set -e

@@ -11,7 +11,8 @@ import CoreGraphics
 /// The mode depends only on the space count and the width, never on the selection,
 /// so a switch never flips it. During a switch in compact mode the selected slot
 /// shrinks while the target's grows (`progress`); their widths add up to the same
-/// total, so the row doesn't drift.
+/// total, so the row doesn't drift. A compact row keeps `edgeOverhang` of room at
+/// both ends, for the hover bubble of an end slot.
 struct SpaceBarLayout: Equatable {
     struct Slot: Equatable {
         var x: CGFloat
@@ -40,6 +41,11 @@ struct SpaceBarLayout: Equatable {
     var dotSize: CGFloat = ThemeConstants.Sizing.spaceBarDotSize
     var edgeDotMinSize: CGFloat = ThemeConstants.Sizing.spaceBarEdgeDotMinSize
     var edgeDotRamp: CGFloat = ThemeConstants.Sizing.spaceBarEdgeDotRamp
+
+    /// Compact mode: how far a revealed icon's hover bubble overhangs its slot on
+    /// each side. The row keeps this much room at both ends, or the scroll view's
+    /// clip would cut the bubble of an end slot.
+    var edgeOverhang: CGFloat { max(0, (buttonSize - compactWidth) / 2) }
 
     /// Sub-point slack when deciding whether the bar can scroll further.
     static let edgeTolerance: CGFloat = 0.5
@@ -84,7 +90,8 @@ struct SpaceBarLayout: Equatable {
         let expansions = (0..<count).map(expansion)
         let widths = expansions.map { compactWidth + (buttonSize - compactWidth) * $0 }
         let contentWidth = widths.reduce(0, +) + CGFloat(max(0, count - 1)) * gap
-        let documentWidth = max(contentWidth, availableWidth)
+        let inset = compact ? edgeOverhang : 0
+        let documentWidth = max(contentWidth + 2 * inset, availableWidth)
 
         var x = (documentWidth - contentWidth) / 2
         var slots: [Slot] = []

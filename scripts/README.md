@@ -1,11 +1,13 @@
 # Releasing SidebArc: quick start
 
+`<version>` below stands for the release number, e.g. the one in `VERSION` (`MAJOR.MINOR.PATCH`).
+
 ## TL;DR
 
 ```bash
-./scripts/build.sh 1.1.0        # writes VERSION, builds and signs .build/bundler/SidebArc.app
-./scripts/create-dmg.sh 1.1.0   # DMG + release notes + checksums + upload instructions
-# then follow .build/release/1.1.0/UPLOAD_INSTRUCTIONS.md
+./scripts/build.sh <version>        # writes VERSION, builds and signs .build/bundler/SidebArc.app
+./scripts/create-dmg.sh <version>   # DMG + release notes + checksums + upload instructions
+# then follow .build/release/<version>/UPLOAD_INSTRUCTIONS.md
 ```
 
 Nothing is committed, tagged, pushed or published for you: you review the notes and run the commands yourself.
@@ -23,7 +25,7 @@ A release must be signed with the **release certificate**: your self-signed cert
 ## 1. Build
 
 ```bash
-./scripts/build.sh 1.1.0
+./scripts/build.sh <version>
 open .build/bundler/SidebArc.app     # try it
 ./scripts/verify-build.sh            # optional; create-dmg.sh runs it too
 ```
@@ -33,14 +35,14 @@ Without a version, `build.sh` uses the one in `VERSION`.
 ## 2. Create the DMG and release files
 
 ```bash
-./scripts/create-dmg.sh 1.1.0
+./scripts/create-dmg.sh <version>
 ```
 
-It checks that the built app is version 1.1.0, is a release build (not `run.sh`'s debug build, which goes to the same path), passes `verify-build.sh` and is signed with the release certificate. It builds everything in a temporary folder and moves it into `.build/release/1.1.0/` only when every step succeeded:
+It checks that the built app is version <version>, is a release build (not `run.sh`'s debug build, which goes to the same path), passes `verify-build.sh` and is signed with the release certificate. It builds everything in a temporary folder and moves it into `.build/release/<version>/` only when every step succeeded:
 
 | File | What it is |
 |---|---|
-| `SidebArc-1.1.0.dmg` | The installer (drag to Applications; background from `Resources/dmg-background.png`) |
+| `SidebArc-<version>.dmg` | The installer (drag to Applications; background from `Resources/dmg-background.png`) |
 | `RELEASE_NOTES.md` | What's New (commit subjects since the previous tag), install steps with the `xattr` command, permissions, requirements, checksum |
 | `checksums.txt` | SHA-256 of the DMG |
 | `UPLOAD_INSTRUCTIONS.md` | The commit, tag, push and `gh release create` commands for this version, ready to paste |
@@ -49,11 +51,11 @@ The first run may ask to let your terminal control Finder (the DMG window layout
 
 **Rerunning** (e.g. after tagging) never overwrites `RELEASE_NOTES.md`: the fresh notes go to `RELEASE_NOTES.new.md`, and you're warned if your notes don't contain the new DMG's checksum (a rebuilt DMG has a different one). The previous DMG and `checksums.txt` move to `previous-<timestamp>/`.
 
-`--allow-adhoc` accepts an app that isn't signed with the release certificate and writes only `.build/release/1.1.0-adhoc/SidebArc-1.1.0-adhoc.dmg`: no notes, no upload instructions, never publish it. The next run without the flag deletes that folder, even if it's refused.
+`--allow-adhoc` accepts an app that isn't signed with the release certificate and writes only `.build/release/<version>-adhoc/SidebArc-<version>-adhoc.dmg`: no notes, no upload instructions, never publish it. The next run without the flag deletes that folder, even if it's refused.
 
 ## 3. Publish
 
-Open `.build/release/1.1.0/UPLOAD_INSTRUCTIONS.md`: edit the notes, test the DMG, then commit `VERSION` and `Bundler.toml` (`build.sh` keeps its `version` in step), tag `v1.1.0`, push and run `gh release create` (or upload on the GitHub releases page).
+Open `.build/release/<version>/UPLOAD_INSTRUCTIONS.md`: edit the notes, test the DMG, then commit `VERSION` and `Bundler.toml` (`build.sh` keeps its `version` in step), tag `v<version>`, push and run `gh release create` (or upload on the GitHub releases page).
 
 ## Troubleshooting
 

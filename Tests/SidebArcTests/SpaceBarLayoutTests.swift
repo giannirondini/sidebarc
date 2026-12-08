@@ -57,9 +57,27 @@ import Testing
         // 40 spaces: 28 + 39 × 16 + 39 × 4 = 808 > 200.
         let result = layout.arrange(count: 40, availableWidth: 200, selected: 10)
         #expect(result.isCompact)
-        #expect(result.documentWidth == 808)
+        // Plus 6 pt each side, where an end slot's hover bubble overhangs.
+        #expect(result.documentWidth == 820)
         let first = try #require(result.slots.first)
-        #expect(first.x == 0)  // packed from the leading edge
+        let last = try #require(result.slots.last)
+        #expect(first.x == 6)  // packed from the leading edge
+        #expect(result.documentWidth - (last.x + last.width) == 6)
+    }
+
+    @Test func compactKeepsRoomForTheBubbleWhenItBarelyOverflows() throws {
+        // 28 + 4 × 16 + 4 × 4 = 108 fits in 110, but its end slots' bubbles wouldn't.
+        let result = layout.arrange(count: 5, availableWidth: 110, selected: 2)
+        #expect(result.isCompact)
+        #expect(result.documentWidth == 120)
+        let first = try #require(result.slots.first)
+        #expect(first.x == 6)
+    }
+
+    @Test func fullHasNoOverhang() throws {
+        let result = layout.arrange(count: 5, availableWidth: 156, selected: 2)
+        let first = try #require(result.slots.first)
+        #expect(first.x == 0)
     }
 
     @Test func aSingleSpaceAlwaysShowsItsIcon() throws {
@@ -122,7 +140,7 @@ import Testing
         buttonSize: 28, compactWidth: 16, gap: 4, dotSize: 5, edgeDotMinSize: 2, edgeDotRamp: 40
     )
 
-    /// 40 spaces in 200 pt: content is 808 wide, packed from x = 0.
+    /// 40 spaces in 200 pt: content is 808 wide, packed from x = 6.
     private func scrolled() -> SpaceBarLayout.Result {
         dots.arrange(count: 40, availableWidth: 200, selected: 10)
     }
@@ -141,10 +159,10 @@ import Testing
                                       visibleMinX: 0, visibleMaxX: 200)
         #expect(try #require(sizes.first) == 5)
         // Dots before the selected slot sit every 20 pt; the last one before the
-        // edge (slot 9: 180…196, centre 188) is 12 pt from it: 2 + 3 × 12/40.
+        // edge (slot 9: 186…202, centre 194) is 6 pt from it: 2 + 3 × 6/40.
         let index = 9
         let edge = try #require(sizes[safe: index])
-        #expect(abs(edge - 2.9) < 0.0001)
+        #expect(abs(edge - 2.45) < 0.0001)
         let inner = try #require(sizes[safe: index - 1])
         #expect(inner > edge && inner < 5)
         // Slots past the edge sit at the minimum.

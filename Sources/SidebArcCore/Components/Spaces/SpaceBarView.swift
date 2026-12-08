@@ -394,6 +394,9 @@ final class SpaceBarButton: BaseControl {
     private let dotView: NSView?
     private var dotWidth: NSLayoutConstraint?
     private var dotHeight: NSLayoutConstraint?
+    /// Space buttons only: the hover background of a compact slot, wider than the
+    /// slot so it holds the icon revealed under the pointer.
+    private let hoverBubble: NSView?
     private let drawsOwnSelection: Bool
 
     init(spaceIcon: CustomIcon?, color: NSColor, label: String) {
@@ -407,6 +410,10 @@ final class SpaceBarButton: BaseControl {
         dot.layer?.backgroundColor = ThemeConstants.Colors.darkGray
             .withAlphaComponent(ThemeConstants.Opacity.medium).cgColor
         dotView = dot
+        let bubble = NSView()
+        bubble.wantsLayer = true
+        bubble.layer?.cornerRadius = ThemeConstants.CornerRadius.small
+        hoverBubble = bubble
         drawsOwnSelection = false
         super.init(frame: .zero)
         setup(label: label)
@@ -421,6 +428,7 @@ final class SpaceBarButton: BaseControl {
         imageView.imageScaling = .scaleNone
         content = imageView
         dotView = nil
+        hoverBubble = nil
         drawsOwnSelection = true
         super.init(frame: .zero)
         setup(label: label)
@@ -437,6 +445,17 @@ final class SpaceBarButton: BaseControl {
         setAccessibilityRole(.button)
         setAccessibilityLabel(label)
 
+        if let hoverBubble {
+            clipsToBounds = false
+            hoverBubble.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(hoverBubble)
+            NSLayoutConstraint.activate([
+                hoverBubble.centerXAnchor.constraint(equalTo: centerXAnchor),
+                hoverBubble.centerYAnchor.constraint(equalTo: centerYAnchor),
+                hoverBubble.widthAnchor.constraint(equalToConstant: ThemeConstants.Sizing.spaceBarButtonSize),
+                hoverBubble.heightAnchor.constraint(equalToConstant: ThemeConstants.Sizing.spaceBarButtonSize),
+            ])
+        }
         content.translatesAutoresizingMaskIntoConstraints = false
         addSubview(content)
         NSLayoutConstraint.activate([
@@ -463,6 +482,11 @@ final class SpaceBarButton: BaseControl {
     }
 
     override func handleHoverStateChanged() {
+        if isHovered, hoverBubble != nil, expansion < 1, superview?.subviews.last !== self {
+            // The revealed icon and its bubble overhang the narrow slot; keep them
+            // above the neighbouring dots.
+            superview?.addSubview(self, positioned: .above, relativeTo: nil)
+        }
         updateAppearance()
     }
 
@@ -484,12 +508,20 @@ final class SpaceBarButton: BaseControl {
     }
 
     private func updateAppearance() {
+        // Arc: pointing at a compact bar's dot reveals the space's icon.
+        let revealsIcon = dotView != nil && isHovered && !isSelected
+        let shownExpansion = revealsIcon ? 1 : expansion
+        let showsBubble = revealsIcon && expansion < 1
+        hoverBubble?.layer?.backgroundColor = (showsBubble
+            ? ThemeConstants.Colors.darkGray.withAlphaComponent(
+                isPressed ? ThemeConstants.Opacity.extraSubtle : ThemeConstants.Opacity.minimal)
+            : .clear).cgColor
         let background: NSColor
         if drawsOwnSelection && isSelected {
             background = ThemeConstants.Colors.darkGray.withAlphaComponent(ThemeConstants.Opacity.subtle)
-        } else if isPressed {
+        } else if isPressed && !showsBubble {
             background = ThemeConstants.Colors.darkGray.withAlphaComponent(ThemeConstants.Opacity.extraSubtle)
-        } else if isHovered && !isSelected {
+        } else if isHovered && !isSelected && !showsBubble {
             background = ThemeConstants.Colors.darkGray.withAlphaComponent(ThemeConstants.Opacity.minimal)
         } else {
             background = .clear
@@ -500,11 +532,11 @@ final class SpaceBarButton: BaseControl {
             content.alphaValue = alpha
             return
         }
-        content.alphaValue = alpha * expansion
-        dotView.alphaValue = alpha * (1 - expansion)
+        content.alphaValue = alpha * shownExpansion
+        dotView.alphaValue = alpha * (1 - shownExpansion)
         // Fully a dot: the icon (wider than the slot) stays out of the way.
-        content.isHidden = expansion == 0
-        dotView.isHidden = expansion == 1
+        content.isHidden = shownExpansion == 0
+        dotView.isHidden = shownExpansion == 1
     }
 }
 
