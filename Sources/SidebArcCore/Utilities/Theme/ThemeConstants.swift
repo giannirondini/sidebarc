@@ -260,6 +260,14 @@ struct ThemeConstants {
         /// The Favorites grid never has fewer columns than this (Arc's 3-wide grid)
         static let pinnedTileMinColumns: Int = 3
 
+        /// Thickness of the strips along the window's edges that show the resize cursor
+        static let windowResizeEdgeThickness: CGFloat = 5
+
+        /// Side of the square window corners that show the diagonal resize cursor.
+        /// No larger than the window padding, or the corners would cover (and swallow
+        /// clicks on) the outer space bar buttons.
+        static let windowResizeCornerSize: CGFloat = LayoutConstants.windowPadding
+
         /// Height of the bottom space bar (`SpaceBarView`)
         static let spaceBarHeight: CGFloat = buttonHeight
 

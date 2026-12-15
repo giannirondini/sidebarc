@@ -337,6 +337,13 @@ final class WindowAttachmentService {
         }
     }
 
+    /// The size a live resize may reach. Attached, the height follows the browser:
+    /// only the width is the user's (a drag of the system's bottom resize zone used
+    /// to leave the sidebar shorter than the browser until the browser moved).
+    nonisolated static func allowedResize(to proposed: NSSize, from current: NSSize, mode: WindowMode) -> NSSize {
+        mode == .attached ? NSSize(width: proposed.width, height: current.height) : proposed
+    }
+
     private func isAttachable(_ bundleId: String?) -> Bool {
         bundleId.map { browserBundleIds.contains($0.lowercased()) } ?? false
     }
@@ -539,7 +546,7 @@ final class WindowAttachmentService {
             hasBrowserWindow: windowElement != nil
         ) {
         case .keepVisible:
-            replaceBesideLastBrowserFrame()
+            replaceBesideLastBrowserFrame(force: forceShow)
             return
         case .hide:
             hide("position update: no frontmost browser window")
@@ -585,12 +592,15 @@ final class WindowAttachmentService {
 
     /// While SidebArc is in front (the user just resized the sidebar), re-place it
     /// flush with the browser frame last seen, at the current width. Never hides:
-    /// without a known frame or room, the next browser activation decides.
-    private func replaceBesideLastBrowserFrame() {
+    /// without a known frame or room, the next browser activation decides. `force`
+    /// re-places even when the computed frame equals the last one: the window itself
+    /// may have moved since (a resize that left the width alone, such as a drag of
+    /// the bottom edge, changes only its height and origin).
+    private func replaceBesideLastBrowserFrame(force: Bool = false) {
         guard let browserFrame = lastBrowserFrame else { return }
         let sidebarWidth = delegate?.attachmentServiceSidebarWidth(self) ?? ThemeConstants.Sizing.attachedSidebarDefaultWidth
         guard let newFrame = calculateSidebarFrame(browserFrame: browserFrame, sidebarWidth: sidebarWidth),
-              newFrame != lastSidebarFrame else { return }
+              force || newFrame != lastSidebarFrame else { return }
         lastSidebarFrame = newFrame
         delegate?.attachmentService(self, shouldPositionWindow: newFrame, animated: true)
     }

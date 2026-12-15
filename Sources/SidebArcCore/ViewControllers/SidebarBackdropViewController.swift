@@ -10,9 +10,19 @@ import AppKit
 /// showed as 0.99).
 final class SidebarBackdropViewController: NSViewController {
     private let content: NSViewController
+    private let onResizeEnd: (NSWindow) -> Void
+    private var resizeHandles: [WindowResizeEdgeView] = []
 
-    init(content: NSViewController) {
+    /// Whether the bottom strip and corners resize the window's height. Off while
+    /// attached: the height follows the browser, so a bottom drag would only snap back.
+    /// Hidden handles are not hit-tested: no resize cursor, no drag.
+    var allowsHeightResize = true {
+        didSet { updateResizeHandles() }
+    }
+
+    init(content: NSViewController, onResizeEnd: @escaping (NSWindow) -> Void) {
         self.content = content
+        self.onResizeEnd = onResizeEnd
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -39,5 +49,13 @@ final class SidebarBackdropViewController: NSViewController {
             content.view.topAnchor.constraint(equalTo: blur.topAnchor),
             content.view.bottomAnchor.constraint(equalTo: blur.bottomAnchor),
         ])
+        resizeHandles = WindowResizeEdgeView.install(in: blur, onResizeEnd: onResizeEnd)
+        updateResizeHandles()
+    }
+
+    private func updateResizeHandles() {
+        for handle in resizeHandles where handle.edges.contains(.bottom) {
+            handle.isHidden = !allowsHeightResize
+        }
     }
 }

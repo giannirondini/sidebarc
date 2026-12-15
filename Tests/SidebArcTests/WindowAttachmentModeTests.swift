@@ -1,3 +1,4 @@
+import AppKit
 import Testing
 @testable import SidebArcCore
 
@@ -46,6 +47,15 @@ import Testing
     }
 
     /// Launch with no browser running, activate one later, switch away and back.
+    /// Attached, the height follows the browser: a live resize keeps the width only.
+    @Test func liveResizeKeepsTheHeightOnlyWhileAttached() {
+        let current = NSSize(width: 300, height: 900)
+        let proposed = NSSize(width: 340, height: 700)
+        #expect(WindowAttachmentService.allowedResize(to: proposed, from: current, mode: .attached)
+                == NSSize(width: 340, height: 900))
+        #expect(WindowAttachmentService.allowedResize(to: proposed, from: current, mode: .standalone) == proposed)
+    }
+
     @Test func launchAloneThenBrowserThenAwayAndBack() {
         var mode = WindowAttachmentService.WindowMode.standalone
         var captures = 0
