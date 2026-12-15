@@ -10,6 +10,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegat
     }
     private var window: NSWindow?
     private var mainViewController: MainViewController?
+    private var backdropViewController: SidebarBackdropViewController?
     private var alwaysOnTopMenuItem: NSMenuItem?
     private var noteServer: NoteServer?
     private var scheduler: SchedulerService?
@@ -91,7 +92,11 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegat
         window.minSize = NSSize(width: 280, height: 420)
         window.maxSize = NSSize(width: 520, height: 10000) // Unlimited height for attachment mode
         window.collectionBehavior = [.moveToActiveSpace]
-        window.contentViewController = SidebarBackdropViewController(content: mainViewController)
+        let backdrop = SidebarBackdropViewController(content: mainViewController) { [weak self] window in
+            self?.finishResizing(window)
+        }
+        backdropViewController = backdrop
+        window.contentViewController = backdrop
 
         // Restore saved frame AFTER content view controller is set
         let restoredFrame = applySavedWindowFrame(to: window)
@@ -281,7 +286,17 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegat
     /// While attached, the user's resize sets the attached width (kept across launches);
     /// the sidebar is then placed flush with the browser again.
     public func windowDidEndLiveResize(_ notification: Notification) {
-        guard windowMode == .attached, let window = notification.object as? NSWindow else { return }
+        guard let window = notification.object as? NSWindow else { return }
+        finishResizing(window)
+    }
+
+    /// Attached, a live resize (the system's own resize zone) changes the width only.
+    public func windowWillResize(_ sender: NSWindow, to frameSize: NSSize) -> NSSize {
+        WindowAttachmentService.allowedResize(to: frameSize, from: sender.frame.size, mode: windowMode)
+    }
+
+    private func finishResizing(_ window: NSWindow) {
+        guard windowMode == .attached else { return }
         UserDefaults.standard.set(Double(window.frame.width), forKey: UserDefaultsKeys.attachedSidebarWidth)
         WindowAttachmentService.shared.forceUpdate()
     }
@@ -600,11 +615,13 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegat
             window.maxSize = NSSize(width: 520, height: 10000)
             window.isMovable = false
             window.isMovableByWindowBackground = false
+            backdropViewController?.allowsHeightResize = false
         case .standalone:
             window.minSize = NSSize(width: 280, height: 420)
             window.maxSize = NSSize(width: 520, height: 10000)
             window.isMovable = true
             window.isMovableByWindowBackground = true
+            backdropViewController?.allowsHeightResize = true
         }
     }
 
